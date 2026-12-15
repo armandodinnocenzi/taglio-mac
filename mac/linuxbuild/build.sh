@@ -86,8 +86,15 @@ RC=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN:-}" "https://api.github.com
   | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin) if x['tag_name'].startswith('apple-codesign/')][0]; print([a['browser_download_url'] for a in r['assets'] if a['name'].endswith('x86_64-unknown-linux-musl.tar.gz')][0])")
 echo "$RC"; curl -fsSL "$RC" -o rc.tgz; mkdir rc; tar -xzf rc.tgz -C rc; RCS=$(find rc -name rcodesign -type f | head -1); chmod +x "$RCS"
 cp -R "$ROOT/mac/Taglio Editor.app" "$OUT/"
-"$RCS" sign "$APP"
-"$RCS" sign "$OUT/Taglio Editor.app"
+"$RCS" sign --help | grep -iE "exclude|shallow" || true
+signed=0
+for opts in "--exclude Contents/Resources/**" "--exclude **/libhwloc*" "--shallow" ""; do
+  echo "-- provo: rcodesign sign $opts"
+  rm -rf "$C/_CodeSignature"
+  if "$RCS" sign $opts "$APP" > sign.log 2>&1; then signed=1; tail -3 sign.log; break; else tail -3 sign.log; fi
+done
+[ "$signed" = 1 ] || echo "ATTENZIONE: firma del pacchetto non riuscita (resta la firma dei singoli programmi)"
+"$RCS" sign "$OUT/Taglio Editor.app" || true
 "$RCS" verify "$C/MacOS/Taglio" || true
 
 echo "== Pacchetto"

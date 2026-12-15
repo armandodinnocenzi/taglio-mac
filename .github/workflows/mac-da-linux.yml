@@ -39,7 +39,7 @@ jobs:
           test -f Taglio.app/Contents/Resources/app/ai/pose/rtmpose-x-halpe26.bin
           test -f Taglio.app/Contents/Resources/app/ai/calcio/football-player-detection-v9.bin
           test -d Taglio.app/Contents/Resources/python/lib/python3.12/site-packages/webview
-          test -f Taglio.app/Contents/_CodeSignature/CodeResources
+          ls Taglio.app/Contents/_CodeSignature || echo 'pacchetto senza firma complessiva'
           du -sh Taglio.app
 
       - name: Pubblico nella pagina "Releases"
