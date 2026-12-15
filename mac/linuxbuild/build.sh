@@ -78,6 +78,11 @@ cat > "$C/Info.plist" <<'PL'
 PL
 
 echo "== Pulizia"
+# OpenVINO: servono solo i modelli IR e ONNX, tolgo i convertitori per altri formati (risparmio ~100 MB)
+OV="$SITE/openvino"
+rm -rf "$OV/frontend/jax" "$OV/frontend/paddle" "$OV/frontend/pytorch" "$OV/frontend/tensorflow" "$OV/tools" || true
+rm -f "$OV"/libs/libopenvino_paddle_frontend* "$OV"/libs/libopenvino_pytorch_frontend* "$OV"/libs/libopenvino_tensorflow_frontend* \
+      "$OV"/libs/libopenvino_tensorflow_lite_frontend* "$OV"/libs/libopenvino_jax_frontend* || true
 find "$APP" -name "__pycache__" -prune -exec rm -rf {} + || true
 rm -rf "$PY/include" "$PY/share" "$PY/lib/python3.12/test" "$PY/lib/python3.12/idlelib" "$PY/lib/python3.12/tkinter" "$PY/lib/tcl"* "$PY/lib/tk"* "$PY/lib/itcl"* "$PY/lib/thread"* || true
 
@@ -86,7 +91,8 @@ RC=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN:-}" "https://api.github.com
   | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin) if x['tag_name'].startswith('apple-codesign/')][0]; print([a['browser_download_url'] for a in r['assets'] if a['name'].endswith('x86_64-unknown-linux-musl.tar.gz')][0])")
 echo "$RC"; curl -fsSL "$RC" -o rc.tgz; mkdir rc; tar -xzf rc.tgz -C rc; RCS=$(find rc -name rcodesign -type f | head -1); chmod +x "$RCS"
 cp -R "$ROOT/mac/Taglio Editor.app" "$OUT/"
-"$RCS" sign --help | grep -iE "exclude|shallow" || true
+# programmi e librerie senza firma: li firmo uno per uno (quelli gia' firmati restano come sono)
+for f in "$C/Resources/app/bin/ffmpeg" "$C/Resources/app/bin/ffprobe"; do "$RCS" sign "$f" > /dev/null 2>&1 && echo "firmato $(basename "$f")" || echo "firma non necessaria/non riuscita: $f"; done
 signed=0
 for opts in "--exclude Contents/Resources/**" "--exclude **/libhwloc*" "--shallow" ""; do
   echo "-- provo: rcodesign sign $opts"
