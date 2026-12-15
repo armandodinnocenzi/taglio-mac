@@ -923,7 +923,7 @@ def ai_start():
         AI.update(state="loading", error=None)
     try:
         cmd = [py, "--ai-worker", os.path.join(DATA_DIR, "ai_cache")] if (IS_MAC and FROZEN) else [py, "-u", worker, os.path.join(DATA_DIR, "ai_cache")]
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, env={**os.environ, "TAGLIO_AI_DIR": AI_DIR},
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, env={**os.environ, "TAGLIO_AI_DIR": AI_DIR, "TAGLIO_PY_DIRECT": "1"},
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
                                 creationflags=NO_WINDOW)
         first = json.loads(proc.stdout.readline() or "{}")

@@ -1,8 +1,7 @@
 name: Taglio per Mac
 
+# Compilazione su un Mac di GitHub (quando ce n'e' uno libero): si avvia a mano dalla pagina Actions
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -85,6 +84,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete ultima -y --cleanup-tag || true
-          gh release create ultima Taglio-Mac.dmg "mac/LEGGIMI - Installazione.txt" --title "Taglio per Mac" \
+          gh release delete mac-dmg -y --cleanup-tag || true
+          gh release create mac-dmg Taglio-Mac.dmg "mac/LEGGIMI - Installazione.txt" --title "Taglio per Mac" \
             --notes "Scarica Taglio-Mac.dmg e segui le istruzioni nel file LEGGIMI (dentro il DMG)."

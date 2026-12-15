@@ -1,0 +1,52 @@
+name: Taglio per Mac (assemblato)
+
+# Prepara Taglio per Mac (chip Apple) su un computer Linux di GitHub e lo pubblica in "Releases".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ricompongo i modelli AI (divisi per i limiti di GitHub)
+        run: |
+          cat ai/calcio/football-player-detection-v9.bin.part* > ai/calcio/football-player-detection-v9.bin
+          cat ai/pose/rtmpose-x-halpe26.bin.part* > ai/pose/rtmpose-x-halpe26.bin
+          rm ai/calcio/*.part* ai/pose/*.part*
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Assemblo Taglio.app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash mac/linuxbuild/build.sh
+
+      - name: Controlli
+        run: |
+          cd out
+          test -x Taglio.app/Contents/MacOS/Taglio
+          test -f Taglio.app/Contents/Resources/python/lib/libpython3.12.dylib
+          test -f Taglio.app/Contents/Resources/app/ai/pose/rtmpose-x-halpe26.bin
+          test -f Taglio.app/Contents/Resources/app/ai/calcio/football-player-detection-v9.bin
+          test -d Taglio.app/Contents/Resources/python/lib/python3.12/site-packages/webview
+          test -f Taglio.app/Contents/_CodeSignature/CodeResources
+          du -sh Taglio.app
+
+      - name: Pubblico nella pagina "Releases"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima -y --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create ultima Taglio-Mac.zip "mac/LEGGIMI - Installazione.txt" --repo "$GITHUB_REPOSITORY" \
+            --title "Taglio per Mac" \
+            --notes "Scarica Taglio-Mac.zip, aprilo e segui il file LEGGIMI - Installazione (c'è anche qui sotto)."

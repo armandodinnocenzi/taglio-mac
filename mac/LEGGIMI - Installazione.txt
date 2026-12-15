@@ -4,14 +4,13 @@ TAGLIO PER MAC — Visualizzatore ed Editor video per la videoanalisi
 REQUISITI
 - Mac con chip Apple (M1, M2, M3, M4, M5). Per verificarlo: menu Apple  > Informazioni su questo Mac:
   alla voce "Chip" deve esserci "Apple M…". (Sui Mac con processore Intel questa versione non funziona.)
-- macOS 12.3 Monterey o successivo.
+- macOS 13 Ventura o successivo (Impostazioni di Sistema > Generali > Info).
 - Non serve internet: funziona tutto sul Mac, video compresi.
 
 
 1) INSTALLAZIONE
-- Apri il file "Taglio-Mac.dmg" (doppio clic).
-- Trascina "Taglio" e "Taglio Editor" sulla cartella "Applicazioni" che vedi nella stessa finestra.
-- Chiudi la finestra e, nel Finder, espelli "Taglio" dalla barra laterale.
+- Fai doppio clic sul file "Taglio-Mac.zip": il Mac lo estrae nella stessa cartella (di solito Download).
+- Trascina "Taglio" e "Taglio Editor" nella cartella "Applicazioni" (nel Finder, barra laterale a sinistra).
 
 
 2) PRIMO AVVIO (una volta sola)
@@ -24,7 +23,9 @@ Taglio non è un'app dell'App Store, quindi il Mac al primo avvio la blocca. Si 
 - Fai lo stesso con "Taglio Editor".
 Da quel momento si aprono normalmente, come ogni altra app.
 
-In alternativa (più veloce, se sai usare il Terminale) incolla questa riga nel Terminale e premi Invio:
+Se invece il Mac dice che l'app "è danneggiata" o "non può essere aperta", usa il Terminale
+(Applicazioni > Utility > Terminale), incolla la riga qui sotto e premi Invio, poi riapri Taglio:
+
    xattr -dr com.apple.quarantine /Applications/Taglio.app "/Applications/Taglio Editor.app"
 
 
