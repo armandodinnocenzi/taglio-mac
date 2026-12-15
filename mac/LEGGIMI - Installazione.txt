@@ -1,0 +1,55 @@
+TAGLIO PER MAC — Visualizzatore ed Editor video per la videoanalisi
+====================================================================
+
+REQUISITI
+- Mac con chip Apple (M1, M2, M3, M4, M5). Per verificarlo: menu Apple  > Informazioni su questo Mac:
+  alla voce "Chip" deve esserci "Apple M…". (Sui Mac con processore Intel questa versione non funziona.)
+- macOS 12.3 Monterey o successivo.
+- Non serve internet: funziona tutto sul Mac, video compresi.
+
+
+1) INSTALLAZIONE
+- Apri il file "Taglio-Mac.dmg" (doppio clic).
+- Trascina "Taglio" e "Taglio Editor" sulla cartella "Applicazioni" che vedi nella stessa finestra.
+- Chiudi la finestra e, nel Finder, espelli "Taglio" dalla barra laterale.
+
+
+2) PRIMO AVVIO (una volta sola)
+Taglio non è un'app dell'App Store, quindi il Mac al primo avvio la blocca. Si sblocca così:
+- Apri la cartella Applicazioni e fai doppio clic su "Taglio".
+- Compare un avviso ("Impossibile verificare…" oppure "Apple non può verificare…"): premi "Fine" o "OK".
+- Apri Impostazioni di Sistema > Privacy e sicurezza, scorri fino in fondo:
+  c'è la scritta "Taglio è stato bloccato…" con il pulsante "Apri comunque". Premilo,
+  conferma con la password (o Touch ID) e poi "Apri comunque" ancora una volta.
+- Fai lo stesso con "Taglio Editor".
+Da quel momento si aprono normalmente, come ogni altra app.
+
+In alternativa (più veloce, se sai usare il Terminale) incolla questa riga nel Terminale e premi Invio:
+   xattr -dr com.apple.quarantine /Applications/Taglio.app "/Applications/Taglio Editor.app"
+
+
+3) APRIRE I VIDEO CON UN DOPPIO CLIC
+- Clic destro su un video (per esempio un .mp4) > "Ottieni informazioni".
+- Alla voce "Apri con:" scegli "Taglio", poi premi "Modifica tutto…" e conferma.
+Ripeti per gli altri tipi di file che usi (.mov, .mkv…). Oppure, solo una volta:
+clic destro sul video > Apri con > Taglio.
+
+
+4) COME SI USA
+- "Taglio" = Visualizzatore: si apre quando apri un video. Schermo intero con F o doppio clic,
+  due dita sul trackpad per scorrere avanti e indietro, metti in pausa e "Analizza fotogramma"
+  (tasto A) per disegnare, con l'AI che mette i giocatori davanti ai disegni.
+- "Taglio Editor" = Editor: tagli, zoom, fermi immagine, scritte, frecce, più clip nello stesso
+  progetto, esportazione a 1080/720/480 con la stima del peso del file.
+- Dove sulle istruzioni del PC c'è scritto "Ctrl", sul Mac puoi usare anche "Cmd" (⌘), per esempio ⌘Z.
+- Esportazione: usa il chip Apple (VideoToolbox), quindi è veloce e consuma poco.
+- L'AI (giocatori, porta, velocità palla, segui giocatore, analisi gesto) gira sul processore del Mac:
+  la prima volta che la usi ci mette qualche secondo a partire.
+- Screenshot (tasto S) e clip salvate (I, O, P nel visualizzatore) finiscono nella cartella Download.
+
+
+5) DOVE SONO I DATI / DISINSTALLARE
+- Progetti, impostazioni e anteprime sono in:  ~/Library/Application Support/Taglio
+  (nel Finder: menu Vai > Vai alla cartella… e incolla il percorso).
+- Per disinstallare: trascina "Taglio" e "Taglio Editor" nel Cestino; se vuoi cancellare anche
+  progetti e anteprime, cancella la cartella qui sopra.

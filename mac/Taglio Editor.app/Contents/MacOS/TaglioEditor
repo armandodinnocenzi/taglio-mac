@@ -1,0 +1,7 @@
+#!/bin/sh
+# Apre l'editor di Taglio (stesso programma del visualizzatore)
+HERE="$(cd "$(dirname "$0")/../../.." && pwd)"
+for A in "$HERE/Taglio.app" "/Applications/Taglio.app" "$HOME/Applications/Taglio.app"; do
+  if [ -d "$A" ]; then exec open -n "$A" --args --editor; fi
+done
+osascript -e 'display alert "Taglio non trovato" message "Metti Taglio.app nella cartella Applicazioni, accanto a Taglio Editor."'

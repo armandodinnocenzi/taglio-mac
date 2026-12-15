@@ -1,0 +1,90 @@
+name: Taglio per Mac
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14          # Mac con chip Apple
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ricompongo i modelli AI (divisi per i limiti di GitHub)
+        run: |
+          cat ai/calcio/football-player-detection-v9.bin.part* > ai/calcio/football-player-detection-v9.bin
+          cat ai/pose/rtmpose-x-halpe26.bin.part* > ai/pose/rtmpose-x-halpe26.bin
+          rm ai/calcio/*.part* ai/pose/*.part*
+          ls -la ai ai/calcio ai/pose
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Librerie
+        run: |
+          python -m pip install --upgrade pip
+          pip install "pyinstaller==6.22.2" "pywebview==5.4" "openvino==2026.5.0" numpy pillow opencv-python-headless
+
+      - name: FFmpeg per Mac (chip Apple, con VideoToolbox)
+        run: |
+          mkdir -p bin
+          curl -fsSL -o ff.zip "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip"
+          curl -fsSL -o fp.zip "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffprobe.zip"
+          unzip -o ff.zip -d bin && unzip -o fp.zip -d bin && chmod +x bin/ffmpeg bin/ffprobe
+          bin/ffmpeg -hide_banner -version | head -1
+          bin/ffmpeg -hide_banner -encoders | grep -E "videotoolbox|libx264|libx265" || true
+
+      - name: Compilo Taglio.app
+        run: pyinstaller --noconfirm mac/Taglio.spec
+
+      - name: Firma locale (senza account sviluppatore)
+        run: |
+          codesign --force --deep --sign - dist/Taglio.app
+          codesign --force --deep --sign - "mac/Taglio Editor.app"
+          codesign --verify --verbose dist/Taglio.app
+
+      - name: Prova automatica (video, AI, esportazione)
+        run: python mac/smoke_test.py dist/Taglio.app
+
+      - name: Prova con la finestra
+        run: |
+          open dist/Taglio.app
+          sleep 25
+          INFO="$HOME/Library/Application Support/Taglio/server.json"
+          cat "$INFO"
+          PORT=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['port'])" "$INFO")
+          TOK=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['token'])" "$INFO")
+          curl -fs "http://127.0.0.1:$PORT/api/alive?t=$TOK"
+          screencapture -x finestra.png || true
+          pkill -f "Taglio.app/Contents/MacOS/Taglio" || true
+
+      - name: Creo il file di installazione (DMG)
+        run: |
+          mkdir dmg
+          cp -R dist/Taglio.app "mac/Taglio Editor.app" dmg/
+          ln -s /Applications dmg/Applicazioni
+          cp "mac/LEGGIMI - Installazione.txt" dmg/
+          hdiutil create -volname "Taglio" -srcfolder dmg -ov -format UDZO Taglio-Mac.dmg
+          ls -la Taglio-Mac.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Taglio-Mac
+          path: |
+            Taglio-Mac.dmg
+            finestra.png
+          retention-days: 30
+
+      - name: Pubblico nella pagina "Releases"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima -y --cleanup-tag || true
+          gh release create ultima Taglio-Mac.dmg "mac/LEGGIMI - Installazione.txt" --title "Taglio per Mac" \
+            --notes "Scarica Taglio-Mac.dmg e segui le istruzioni nel file LEGGIMI (dentro il DMG)."
