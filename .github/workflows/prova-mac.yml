@@ -1,0 +1,12 @@
+name: Prova Mac disponibili
+on: workflow_dispatch
+jobs:
+  prova:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: uname -m && sw_vers
