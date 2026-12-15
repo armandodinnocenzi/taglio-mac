@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14          # Mac con chip Apple
+    runs-on: macos-latest      # Mac con chip Apple (versione attuale di GitHub)
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
